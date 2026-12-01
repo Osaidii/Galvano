@@ -6,38 +6,6 @@
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gy7si"]
 
-<<<<<<< HEAD
-[node name="Player" type="CharacterBody2D" unique_id=1116249516]
-script = ExtResource("1_g2els")
-WEAPON = null
-PISTOL_COOLDOWN = null
-AUTO_COOLDOWN = null
-RIFLE_COOLDOWN = null
-WEAPON_ROTATION_SPEED = null
-
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1536690526]
-scale = Vector2(0.16, 0.16)
-texture = ExtResource("1_3vyb7")
-
-[node name="Collision" type="CollisionShape2D" parent="." unique_id=1530986518]
-shape = SubResource("RectangleShape2D_gy7si")
-
-[node name="Weapon Container" type="Node2D" parent="." unique_id=1205649461]
-unique_name_in_owner = true
-
-[node name="Weapon" type="Sprite2D" parent="Weapon Container" unique_id=1295329503]
-unique_name_in_owner = true
-position = Vector2(17, 0)
-scale = Vector2(0.565, 0.565)
-texture = ExtResource("3_qhqgy")
-
-[node name="Bullet Spawn" type="Marker2D" parent="Weapon Container" unique_id=309131638]
-unique_name_in_owner = true
-position = Vector2(21, -2)
-
-[node name="Shoot Cooldown" type="Timer" parent="Weapon Container" unique_id=1755442741]
-unique_name_in_owner = true
-=======
 [node name="Player" type="CharacterBody2D" unique_id=94582410]
 script = ExtResource("1_g2els")
 
@@ -53,16 +21,16 @@ unique_name_in_owner = true
 
 [node name="Weapon" type="Sprite2D" parent="Weapon Container" unique_id=199701316]
 unique_name_in_owner = true
-position = Vector2(21, 0)
+position = Vector2(25, 0)
 scale = Vector2(0.555, 0.555)
 texture = ExtResource("3_qhqgy")
 
-[node name="Bullet Spawn" type="Marker2D" parent="Weapon Container" unique_id=1953952320]
+[node name="Bullet Spawn" type="Marker2D" parent="Weapon Container/Weapon" unique_id=1953952320]
 unique_name_in_owner = true
-position = Vector2(24, -3)
+position = Vector2(6, -6)
+scale = Vector2(1.8018018, 1.8018018)
 
 [node name="Shoot Cooldown" type="Timer" parent="Weapon Container" unique_id=456932515]
 unique_name_in_owner = true
 
 [connection signal="timeout" from="Weapon Container/Shoot Cooldown" to="." method="_on_shoot_cooldown_timeout"]
->>>>>>> 4cedca9c928b75616efd55c50266a2d6067e3493

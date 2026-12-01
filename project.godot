@@ -14,18 +14,16 @@ config/name="shipmas"
 run/main_scene="uid://d5kgcvcvxeq5"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
+"<<<<<<<HEAD[autoload]BulletPool"="*uid://b33n0fnj4ahe0"
 
-<<<<<<< HEAD
 [autoload]
 
-BulletPool="*uid://b33n0fnj4ahe0"
+Variables="*uid://dg0vno44kra2l"
 
 [debug]
 
 gdscript/warnings/untyped_declaration=1
 
-=======
->>>>>>> 4cedca9c928b75616efd55c50266a2d6067e3493
 [display]
 
 window/size/viewport_width=1280
@@ -48,6 +46,7 @@ shoot={
 [physics]
 
 3d/physics_engine="Jolt Physics"
+common/physics_interpolation=true
 
 [rendering]
 

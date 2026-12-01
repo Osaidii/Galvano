@@ -1,7 +1,0 @@
-[gd_scene format=3 uid="uid://n5reqw460duh"]
-
-[ext_resource type="Texture2D" uid="uid://unnu67lax3fo" path="res://assets/autoammo.png" id="1_77y4s"]
-
-[node name="Bullet" type="Sprite2D" unique_id=230294808]
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("1_77y4s")

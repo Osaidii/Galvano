@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://d5kgcvcvxeq5"]
 
-[ext_resource type="PackedScene" uid="uid://cg0qgmbho8rij" path="res://scenes/pistol_bullet.tscn" id="1_k0juu"]
+[ext_resource type="PackedScene" uid="uid://cg0qgmbho8rij" path="res://scenes/bullet.tscn" id="1_k0juu"]
 [ext_resource type="PackedScene" uid="uid://d0gfaxwll8rpy" path="res://scenes/player.tscn" id="1_nnsk1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gy7si"]
@@ -13,35 +13,65 @@ unique_name_in_owner = true
 position = Vector2(-555, 1612)
 scale = Vector2(0.5, 0.5)
 
-[node name="Bullet 1" parent="Bullets" unique_id=230294808 instance=ExtResource("1_k0juu")]
+[node name="Bullet 1" parent="Bullets" unique_id=230294808 node_paths=PackedStringArray("PLAYER") instance=ExtResource("1_k0juu")]
+visible = false
+PLAYER = NodePath("../../Player")
 
-[node name="Bullet 2" parent="Bullets" unique_id=405668710 instance=ExtResource("1_k0juu")]
+[node name="Bullet 2" parent="Bullets" unique_id=405668710 node_paths=PackedStringArray("PLAYER") instance=ExtResource("1_k0juu")]
+visible = false
+PLAYER = NodePath("../../Player")
 
-[node name="Bullet 3" parent="Bullets" unique_id=116737832 instance=ExtResource("1_k0juu")]
+[node name="Bullet 3" parent="Bullets" unique_id=116737832 node_paths=PackedStringArray("PLAYER") instance=ExtResource("1_k0juu")]
+visible = false
+PLAYER = NodePath("../../Player")
 
-[node name="Bullet 4" parent="Bullets" unique_id=997370378 instance=ExtResource("1_k0juu")]
+[node name="Bullet 4" parent="Bullets" unique_id=997370378 node_paths=PackedStringArray("PLAYER") instance=ExtResource("1_k0juu")]
+visible = false
+PLAYER = NodePath("../../Player")
 
-[node name="Bullet 5" parent="Bullets" unique_id=922931229 instance=ExtResource("1_k0juu")]
+[node name="Bullet 5" parent="Bullets" unique_id=922931229 node_paths=PackedStringArray("PLAYER") instance=ExtResource("1_k0juu")]
+visible = false
+PLAYER = NodePath("../../Player")
 
-[node name="Bullet 6" parent="Bullets" unique_id=2071372573 instance=ExtResource("1_k0juu")]
+[node name="Bullet 6" parent="Bullets" unique_id=2071372573 node_paths=PackedStringArray("PLAYER") instance=ExtResource("1_k0juu")]
+visible = false
+PLAYER = NodePath("../../Player")
 
-[node name="Bullet 7" parent="Bullets" unique_id=761890020 instance=ExtResource("1_k0juu")]
+[node name="Bullet 7" parent="Bullets" unique_id=761890020 node_paths=PackedStringArray("PLAYER") instance=ExtResource("1_k0juu")]
+visible = false
+PLAYER = NodePath("../../Player")
 
-[node name="Bullet 8" parent="Bullets" unique_id=876383500 instance=ExtResource("1_k0juu")]
+[node name="Bullet 8" parent="Bullets" unique_id=876383500 node_paths=PackedStringArray("PLAYER") instance=ExtResource("1_k0juu")]
+visible = false
+PLAYER = NodePath("../../Player")
 
-[node name="Bullet 9" parent="Bullets" unique_id=195475269 instance=ExtResource("1_k0juu")]
+[node name="Bullet 9" parent="Bullets" unique_id=195475269 node_paths=PackedStringArray("PLAYER") instance=ExtResource("1_k0juu")]
+visible = false
+PLAYER = NodePath("../../Player")
 
-[node name="Bullet 10" parent="Bullets" unique_id=656489283 instance=ExtResource("1_k0juu")]
+[node name="Bullet 10" parent="Bullets" unique_id=656489283 node_paths=PackedStringArray("PLAYER") instance=ExtResource("1_k0juu")]
+visible = false
+PLAYER = NodePath("../../Player")
 
-[node name="Bullet 11" parent="Bullets" unique_id=343242030 instance=ExtResource("1_k0juu")]
+[node name="Bullet 11" parent="Bullets" unique_id=343242030 node_paths=PackedStringArray("PLAYER") instance=ExtResource("1_k0juu")]
+visible = false
+PLAYER = NodePath("../../Player")
 
-[node name="Bullet 12" parent="Bullets" unique_id=158585825 instance=ExtResource("1_k0juu")]
+[node name="Bullet 12" parent="Bullets" unique_id=158585825 node_paths=PackedStringArray("PLAYER") instance=ExtResource("1_k0juu")]
+visible = false
+PLAYER = NodePath("../../Player")
 
-[node name="Bullet 13" parent="Bullets" unique_id=198570224 instance=ExtResource("1_k0juu")]
+[node name="Bullet 13" parent="Bullets" unique_id=198570224 node_paths=PackedStringArray("PLAYER") instance=ExtResource("1_k0juu")]
+visible = false
+PLAYER = NodePath("../../Player")
 
-[node name="Bullet 14" parent="Bullets" unique_id=1173560123 instance=ExtResource("1_k0juu")]
+[node name="Bullet 14" parent="Bullets" unique_id=1173560123 node_paths=PackedStringArray("PLAYER") instance=ExtResource("1_k0juu")]
+visible = false
+PLAYER = NodePath("../../Player")
 
-[node name="Bullet 15" parent="Bullets" unique_id=1615320437 instance=ExtResource("1_k0juu")]
+[node name="Bullet 15" parent="Bullets" unique_id=1615320437 node_paths=PackedStringArray("PLAYER") instance=ExtResource("1_k0juu")]
+visible = false
+PLAYER = NodePath("../../Player")
 
 [node name="Temp Platform" type="StaticBody2D" parent="." unique_id=285357477]
 position = Vector2(0, 156)
@@ -57,13 +87,9 @@ offset_bottom = 10.0
 color = Color(0, 0, 0, 1)
 
 [node name="Camera" type="Camera2D" parent="." unique_id=654461695]
+position = Vector2(0, 102)
 zoom = Vector2(2, 2)
 
-[node name="Player" parent="." unique_id=1116249516 node_paths=PackedStringArray("BULLETS") instance=ExtResource("1_nnsk1")]
+[node name="Player" parent="." unique_id=1116249516 node_paths=PackedStringArray("BULLETS_NODE") instance=ExtResource("1_nnsk1")]
 position = Vector2(-4, 19)
-WEAPON = 1
-PISTOL_COOLDOWN = 0.35
-AUTO_COOLDOWN = 0.025
-RIFLE_COOLDOWN = 0.1
-WEAPON_ROTATION_SPEED = 15.0
-BULLETS = NodePath("../Bullets")
+BULLETS_NODE = NodePath("../Bullets")

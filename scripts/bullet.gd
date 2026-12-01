@@ -1,19 +1,26 @@
-extends Node2D
+extends Sprite2D
 
-var ammo_type := 0
+const AUTO_AMMO = "uid://unnu67lax3fo"
+const PISTOL_AMMO = "uid://dunbt0n7ilj5y"
+const RIFLE_AMMO = "uid://558x4iyn4nnu"
 
-@onready var pistol: Sprite2D = %Pistol
-@onready var auto: Sprite2D = %Auto
-@onready var rifle: Sprite2D = %Rifle
+@export var PLAYER: Player
 
-func init(passed_ammo_type: int):
-	ammo_type = passed_ammo_type
+var t := 0.0
 
-func _ready() -> void:
-	match ammo_type:
-		1:
-			pistol.visible = true
-		2:
-			auto.visible = true
-		3:
-			rifle.visible = true
+func _on_checker_area_entered(_area: Area2D) -> void:
+	PLAYER.bullet_wipe.emit(self.get_index())
+
+func _on_checker_body_entered(body: Node2D) -> void:
+	if body.has_method("take_damage"):
+		if texture.resource_path == AUTO_AMMO:
+			body.take_damage(Variables.AUTO_DAMAGE)
+		if texture.resource_path == PISTOL_AMMO:
+			body.take_damage(Variables.PISTOL_DAMAGE)
+		if texture.resource_path == RIFLE_AMMO:
+			body.take_damage(Variables.RIFLE_DAMAGE)
+
+func _process(delta: float) -> void:
+	t += delta
+	if t > Variables.BULLET_TIMEOUT:
+		PLAYER.bullet_wipe.emit(self.get_index())

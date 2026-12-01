@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://cg0qgmbho8rij"]
+
+[ext_resource type="Script" uid="uid://b2gqc5ko3nokg" path="res://scripts/bullet.gd" id="1_eoqba"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gy7si"]
+size = Vector2(8, 5)
+
+[node name="Bullet" type="Sprite2D" unique_id=514462265]
+script = ExtResource("1_eoqba")
+
+[node name="Checker" type="Area2D" parent="." unique_id=1223470249]
+
+[node name="Collision" type="CollisionShape2D" parent="Checker" unique_id=1409650292]
+position = Vector2(1, 0.5)
+shape = SubResource("RectangleShape2D_gy7si")
+
+[connection signal="area_entered" from="Checker" to="." method="_on_checker_area_entered"]
+[connection signal="body_entered" from="Checker" to="." method="_on_checker_body_entered"]

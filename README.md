@@ -1,2 +1,0 @@
-# Shipmas
-puzzle platformer

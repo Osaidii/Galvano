@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://d5kgcvcvxeq5"]
+
+[ext_resource type="PackedScene" uid="uid://5w2xcfo45chq" path="res://scenes/greybox.tscn" id="1_014kd"]
+[ext_resource type="PackedScene" uid="uid://d0gfaxwll8rpy" path="res://scenes/player.tscn" id="2_bswci"]
+
+[node name="Level 1" type="Node2D" unique_id=621320044]
+scale = Vector2(1.185, 1.185)
+
+[node name="Greybox" parent="." unique_id=2138609884 instance=ExtResource("1_014kd")]
+
+[node name="Player" parent="." unique_id=94582410 instance=ExtResource("2_bswci")]
+position = Vector2(274, 161)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=964654539]
+position = Vector2(274, 161)
+zoom = Vector2(2, 2)

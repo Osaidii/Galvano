@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://cg0qgmbho8rij"]
+
+[ext_resource type="Texture2D" uid="uid://dunbt0n7ilj5y" path="res://assets/pistolammo.png" id="1_itdw6"]
+
+[node name="Bullet" type="Sprite2D" unique_id=230294808]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_itdw6")

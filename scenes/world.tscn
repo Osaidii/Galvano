@@ -2,9 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://cg0qgmbho8rij" path="res://scenes/bullet.tscn" id="1_k0juu"]
 [ext_resource type="PackedScene" uid="uid://d0gfaxwll8rpy" path="res://scenes/player.tscn" id="1_nnsk1"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_gy7si"]
-size = Vector2(700, 20)
+[ext_resource type="PackedScene" uid="uid://cvfjai47nexan" path="res://scenes/factory.tscn" id="3_4wyf3"]
 
 [node name="World" type="Node2D" unique_id=1203587650]
 
@@ -73,22 +71,8 @@ PLAYER = NodePath("../../Player")
 visible = false
 PLAYER = NodePath("../../Player")
 
-[node name="Temp Platform" type="StaticBody2D" parent="." unique_id=285357477]
-position = Vector2(0, 156)
-
-[node name="Collison" type="CollisionShape2D" parent="Temp Platform" unique_id=313682625]
-shape = SubResource("RectangleShape2D_gy7si")
-
-[node name="Color" type="ColorRect" parent="Temp Platform" unique_id=1758781502]
-offset_left = -350.0
-offset_top = -10.0
-offset_right = 350.0
-offset_bottom = 10.0
-color = Color(0, 0, 0, 1)
-
-[node name="Camera" type="Camera2D" parent="." unique_id=654461695]
-position = Vector2(0, 102)
-zoom = Vector2(2, 2)
+[node name="Ground" parent="." unique_id=745126171 instance=ExtResource("3_4wyf3")]
+position = Vector2(23, 150)
 
 [node name="Player" parent="." unique_id=1116249516 node_paths=PackedStringArray("BULLETS_NODE") instance=ExtResource("1_nnsk1")]
 position = Vector2(-4, 19)

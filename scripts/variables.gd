@@ -1,9 +1,16 @@
 extends Node2D
 
+@export var SPEED := 120.0
 @export var AUTO_DAMAGE:= 10
 @export var PISTOL_DAMAGE:= 20
 @export var RIFLE_DAMAGE:= 15
 @export var BULLET_TIMEOUT := 5.0
-@export var PISTOL_COOLDOWN := 0.35
-@export var AUTO_COOLDOWN := 0.025
-@export var RIFLE_COOLDOWN := 0.1
+@export var PISTOL_COOLDOWN := 0.5
+@export var AUTO_COOLDOWN := 0.05
+@export var RIFLE_COOLDOWN := 0.2
+@export var BULLET_SPEED := 1500
+@export var BULLET_TIMEOUT_DISTANCE := 1000
+@export var RECOIL_STRENTGH := 100
+@export var GRAVITY_MULTIPLIER := 0.65
+@export var STEADY_MULTIPLYER := 0.5
+@export var PLAYER_HEALTH := 100.0

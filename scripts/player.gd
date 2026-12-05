@@ -66,12 +66,25 @@ func shoot() -> void:
 	bullet_to_use.t = 0
 	can_shoot = false
 	shoot_cooldown.start()
-	change_health(-0.5)
+	match WEAPON_NUMBER:
+		1:
+			change_health(-1)
+			GameJuice.screen_shake(Variables.PISTOL_SHAKE, 0.2, camera)
+		2:
+			change_health(-0.5)
+			GameJuice.screen_shake(Variables.AUTO_SHAKE, 0.1, camera)
+		3:
+			change_health(-1.5)
+			GameJuice.screen_shake(Variables.RIFLE_SHAKE, 0.3, camera)
 	apply_recoil()
 
 func apply_recoil() -> void:
 	var gun_dir := Vector2.RIGHT.rotated(weapon_container.global_rotation)
 	var r_strength: float = Variables.RECOIL_STRENTGH
+	if WEAPON_NUMBER == 2:
+		r_strength /= 2
+	elif WEAPON_NUMBER == 3:
+		r_strength *= 1.2
 	if is_steady:
 		r_strength *= Variables.STEADY_MULTIPLYER
 	velocity += -gun_dir * r_strength
@@ -103,6 +116,9 @@ func change_health(change: float) -> void:
 	health += change
 	update_health_bar()
 	health_bar.value = health
+	GameJuice.freeze_frame(0.1, 0.05)
+	if change < -4.9:
+		GameJuice.hit_flash(0.05, sprite)
 	if health <= 0.0:
 		die()
 
@@ -139,24 +155,17 @@ func _input(_event: InputEvent) -> void:
 func _ready() -> void:
 	bullet_wipe.connect(_on_bullet_wipe)
 	bullets_array.resize(BULLETS_NODE.get_child_count()) 
-	change_weapon(1)
+	change_weapon(3)
 	_init_hud()
-	change_health(-95)
 
 func _physics_process(delta: float) -> void:
 	# Call Functions
 	_add_gravity(delta)
-	
 	_recoil_damping(delta)
-	
 	_movement()
-	
 	_face_direction(delta)
-	
 	_anims()
-	
 	_point_to_mouse(delta)
-	
 	move_and_slide()
 
 func _init_hud() -> void:
@@ -183,7 +192,7 @@ func _recoil_damping(delta: float) -> void:
 	if air_drag > 0.0 and not is_on_floor():
 		velocity *= 1.0 - air_drag * delta
 	if is_on_floor() and ground_friction > 0.0:
-		velocity.x = move_toward(velocity.x, 0.0, ground_friction * delta)
+		velocity.x = move_toward(velocity.x, 0.0, ground_friction * delta * 2)
 	velocity = velocity.limit_length(max_speed)
 
 func _face_direction(delta: float) -> void:
@@ -218,21 +227,14 @@ func _point_to_mouse(delta: float) -> void:
 	if !can_control:
 		return
 	if cos(weapon_container.global_rotation) < -0.05:
-		var weapon_pos_vector := Vector2(0, 0)
-		match weapon:
-			1:
-				weapon_pos_vector = PISTOL_AMMO_POS
-			2:
-				weapon_pos_vector = AUTO_AMMO_POS
-			3:
-				weapon_pos_vector = RIFLE_AMMO_POS
-		bullet_spawn.position.y = PISTOL_AMMO_POS.y + 6
+
 		weapon.flip_v = true
 		if !is_moving:
 			sprite.flip_h = true
+		bullet_spawn.position.y = 2
 	elif cos(weapon_container.global_rotation) > 0.05:
 		weapon.flip_v = false
-		bullet_spawn.position.y = PISTOL_AMMO_POS.y
+		bullet_spawn.position.y = -2
 		if !is_moving:
 			sprite.flip_h = false
 	var mouse_pos := get_global_mouse_position()

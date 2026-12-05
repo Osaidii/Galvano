@@ -49,6 +49,25 @@
 [ext_resource type="Texture2D" uid="uid://cx7ae6hkya4tn" path="res://assets/die explosion/0026.png" id="28_qsb7e"]
 [ext_resource type="Texture2D" uid="uid://ba4yg12kbfmrx" path="res://assets/guns/rifle.png" id="29_4gjji"]
 
+[sub_resource type="Shader" id="Shader_u2ulf"]
+code = "shader_type canvas_item;
+
+uniform vec4 hit_flash_color: source_color = vec4(1.0, 0.0, 0.0, 0.3);
+uniform bool hit_flash_on = false;
+
+void fragment() {
+	vec4 sprite_color = texture(TEXTURE, UV);
+	vec3 final_rgb = hit_flash_on ? hit_flash_color.rgb : sprite_color.rgb;
+	COLOR = vec4(final_rgb, sprite_color.a);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4gjji"]
+resource_local_to_scene = true
+shader = SubResource("Shader_u2ulf")
+shader_parameter/hit_flash_color = Color(1, 0, 0, 0.31764707)
+shader_parameter/hit_flash_on = false
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_qjsmb"]
 atlas = ExtResource("2_60mlk")
 region = Rect2(0, 64, 32, 32)
@@ -693,11 +712,14 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="GDScript" id="GDScript_4gjji"]
+
 [node name="Player" type="CharacterBody2D" unique_id=94582410]
 script = ExtResource("1_g2els")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1536815709]
 unique_name_in_owner = true
+material = SubResource("ShaderMaterial_4gjji")
 position = Vector2(0, 1)
 scale = Vector2(1.395, 1.395)
 sprite_frames = SubResource("SpriteFrames_b6f2c")
@@ -738,6 +760,7 @@ unique_name_in_owner = true
 offset = Vector2(0, -20)
 position_smoothing_enabled = true
 position_smoothing_speed = 3.0
+script = SubResource("GDScript_4gjji")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=764730835]
 
@@ -745,14 +768,14 @@ position_smoothing_speed = 3.0
 layout_mode = 3
 anchors_preset = 0
 offset_left = 13.0
-offset_top = 325.00003
+offset_top = 336.0
 offset_right = 217.0
-offset_bottom = 360.00003
+offset_bottom = 371.0
 scale = Vector2(0.787, 0.665)
 
 [node name="Background" type="Sprite2D" parent="HUD/Health System" unique_id=1732032862]
-position = Vector2(100, 15)
-scale = Vector2(1.96, 1.805)
+position = Vector2(99.5, 15)
+scale = Vector2(1.975, 1.805)
 texture = ExtResource("20_a38lo")
 
 [node name="Background Bar" type="TextureProgressBar" parent="HUD/Health System" unique_id=1117071929]

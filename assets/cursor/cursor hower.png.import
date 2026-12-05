@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bvcubrtceqxj5"
-path="res://.godot/imported/cursor1.png-e217cacdf9e4fc62236cc29e831314dd.ctex"
+path="res://.godot/imported/cursor hower.png-9106bce1d18a9585e531c7b0417aac7e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/cursor/cursor1.png"
-dest_files=["res://.godot/imported/cursor1.png-e217cacdf9e4fc62236cc29e831314dd.ctex"]
+source_file="res://assets/cursor/cursor hower.png"
+dest_files=["res://.godot/imported/cursor hower.png-9106bce1d18a9585e531c7b0417aac7e.ctex"]
 
 [params]
 

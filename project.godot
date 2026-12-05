@@ -19,6 +19,8 @@ config/icon="res://icon.svg"
 [autoload]
 
 Variables="*uid://dg0vno44kra2l"
+Cursor="*uid://bqtq3t4fb5ctu"
+GameJuice="*uid://causmvcp3arlt"
 
 [debug]
 

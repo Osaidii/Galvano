@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://bqtq3t4fb5ctu"]
+
+[ext_resource type="Texture2D" uid="uid://bvcubrtceqxj5" path="res://assets/cursor/cursor hower.png" id="1_n5qf0"]
+[ext_resource type="Texture2D" uid="uid://doma615qm762g" path="res://assets/cursor/cursor.png" id="1_s0nli"]
+[ext_resource type="Script" uid="uid://by5agnp6ktyre" path="res://scripts/cursor.gd" id="2_ndevg"]
+[ext_resource type="Texture2D" uid="uid://dcbw1flpak3hy" path="res://assets/cursor/cursor clicked.png" id="3_pey64"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xl2q8"]
+atlas = ExtResource("1_s0nli")
+region = Rect2(0, 0, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xjntw"]
+atlas = ExtResource("1_n5qf0")
+region = Rect2(0, 0, 10, 10)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n5qf0"]
+atlas = ExtResource("3_pey64")
+region = Rect2(0, 0, 8, 8)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_gy7si"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xl2q8")
+}],
+"loop": 0,
+"name": &"hower",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xjntw")
+}],
+"loop": 0,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n5qf0")
+}],
+"loop": 0,
+"name": &"pressed",
+"speed": 5.0
+}]
+
+[node name="Canvas" type="CanvasLayer" unique_id=1094846940]
+layer = 50
+
+[node name="Cursor" type="AnimatedSprite2D" parent="." unique_id=1980630623]
+sprite_frames = SubResource("SpriteFrames_gy7si")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(2, 2)
+script = ExtResource("2_ndevg")

@@ -75,5 +75,8 @@ PLAYER = NodePath("../../Player")
 position = Vector2(23, 150)
 
 [node name="Player" parent="." unique_id=1116249516 node_paths=PackedStringArray("BULLETS_NODE") instance=ExtResource("1_nnsk1")]
-position = Vector2(-4, 19)
+position = Vector2(-4, -191)
 BULLETS_NODE = NodePath("../Bullets")
+
+[node name="Lighting" type="CanvasModulate" parent="." unique_id=1352049197]
+color = Color(0.8627451, 0.8627451, 0.8627451, 1)

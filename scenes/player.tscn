@@ -236,10 +236,6 @@ region = Rect2(96, 0, 32, 32)
 atlas = ExtResource("2_60mlk")
 region = Rect2(128, 0, 32, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_uukdq"]
-atlas = ExtResource("2_60mlk")
-region = Rect2(0, 96, 32, 32)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_3k3j0"]
 atlas = ExtResource("2_60mlk")
 region = Rect2(32, 96, 32, 32)
@@ -511,9 +507,6 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_uukdq")
-}, {
-"duration": 1.0,
 "texture": SubResource("AtlasTexture_3k3j0")
 }],
 "loop": 1,
@@ -576,6 +569,15 @@ animations = [{
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_4wyf3"]
 radius = 7.0
 height = 20.0
+
+[sub_resource type="Gradient" id="Gradient_4gjji"]
+offsets = PackedFloat32Array(0, 0.5130719, 1)
+colors = PackedColorArray(0.7919991, 0.79199916, 0.7919991, 1, 0.11119685, 0.11119685, 0.11119681, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_gy7si"]
+gradient = SubResource("Gradient_4gjji")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_i4ail"]
 atlas = ExtResource("19_pf23h")
@@ -723,11 +725,16 @@ material = SubResource("ShaderMaterial_4gjji")
 position = Vector2(0, 1)
 scale = Vector2(1.395, 1.395)
 sprite_frames = SubResource("SpriteFrames_b6f2c")
-animation = &"fall"
+animation = &"jump"
 
 [node name="Collision" type="CollisionShape2D" parent="." unique_id=586741628]
 position = Vector2(0, -1)
 shape = SubResource("CapsuleShape2D_4wyf3")
+
+[node name="Player Light" type="PointLight2D" parent="." unique_id=154471481]
+position = Vector2(1, -3)
+energy = 0.6
+texture = SubResource("GradientTexture2D_gy7si")
 
 [node name="Weapon Container" type="Node2D" parent="." unique_id=2031160687]
 unique_name_in_owner = true
@@ -756,11 +763,18 @@ frame_progress = 1.0
 [node name="Shoot Cooldown" type="Timer" parent="Weapon Container" unique_id=456932515]
 unique_name_in_owner = true
 
-[node name="Camera" type="Camera2D" parent="." unique_id=774051205]
-offset = Vector2(0, -20)
+[node name="Camera Container" type="Node2D" parent="." unique_id=1622383451]
+unique_name_in_owner = true
+position = Vector2(0, -40)
+
+[node name="Camera" type="Camera2D" parent="Camera Container" unique_id=774051205]
+unique_name_in_owner = true
 position_smoothing_enabled = true
 position_smoothing_speed = 3.0
 script = SubResource("GDScript_4gjji")
+
+[node name="Invincibility Timer" type="Timer" parent="." unique_id=1817045619]
+unique_name_in_owner = true
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=764730835]
 
@@ -768,9 +782,9 @@ script = SubResource("GDScript_4gjji")
 layout_mode = 3
 anchors_preset = 0
 offset_left = 13.0
-offset_top = 336.0
+offset_top = 324.0
 offset_right = 217.0
-offset_bottom = 371.0
+offset_bottom = 359.0
 scale = Vector2(0.787, 0.665)
 
 [node name="Background" type="Sprite2D" parent="HUD/Health System" unique_id=1732032862]
@@ -799,3 +813,4 @@ rounded = true
 texture_progress = ExtResource("22_l71n6")
 
 [connection signal="timeout" from="Weapon Container/Shoot Cooldown" to="." method="_on_shoot_cooldown_timeout"]
+[connection signal="timeout" from="Invincibility Timer" to="." method="_on_invincibility_timer_timeout"]

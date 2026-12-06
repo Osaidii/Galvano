@@ -7,17 +7,20 @@ extends CharacterBody2D
 @onready var bullet_spawn: Marker2D = %"Bullet Spawn"
 @onready var gun_anims: AnimatedSprite2D = %"Gun Anims"
 @onready var sprite: AnimatedSprite2D = %Sprite
-@onready var camera: Camera2D = $Camera
+@onready var camera: Camera2D = %Camera
 @onready var background_bar: TextureProgressBar = %"Background Bar"
 @onready var health_bar: TextureProgressBar = %"Health Bar"
+@onready var camera_container: Node2D = %"Camera Container"
+@onready var invincibility_timer: Timer = %"Invincibility Timer"
 
 @export var WEAPON_NUMBER := 1
 @export var WEAPON_ROTATION_SPEED: float = 6.0
 @export var BULLETS_NODE: Node2D
 
-@export var max_speed: float = 1100.0
+@export var max_speed: float = 600.0
 @export var air_drag: float = 1.0
 @export var ground_friction: float = 600.0
+@export var inertia := 2
 
 const BULLET_SCENE = preload("uid://cg0qgmbho8rij")
 const AUTO_TEXTURE = preload("uid://c4d3uqi31eu05")
@@ -41,6 +44,11 @@ var direction: float
 var is_moving := false
 var health := 0.0
 var health_tween: Tween
+var can_take_damage := true
+var was_in_air := false
+var fall_start_y := 0.0
+var in_air: bool
+var dust_ready := false
 
 signal bullet_wipe(bullet_num: int)
 
@@ -68,13 +76,16 @@ func shoot() -> void:
 	shoot_cooldown.start()
 	match WEAPON_NUMBER:
 		1:
-			change_health(-1)
+			change_health(Variables.PISTOL_COST, true)
+			GameJuice.damage_indicator(Variables.PISTOL_COST, self, false)
 			GameJuice.screen_shake(Variables.PISTOL_SHAKE, 0.2, camera)
 		2:
-			change_health(-0.5)
+			change_health(Variables.AUTO_COST, true)
+			GameJuice.damage_indicator(Variables.AUTO_COST, self, false)
 			GameJuice.screen_shake(Variables.AUTO_SHAKE, 0.1, camera)
 		3:
-			change_health(-1.5)
+			change_health(Variables.RIFLE_COST, true)
+			GameJuice.damage_indicator(Variables.RIFLE_COST, self, false)
 			GameJuice.screen_shake(Variables.RIFLE_SHAKE, 0.3, camera)
 	apply_recoil()
 
@@ -97,28 +108,36 @@ func change_weapon(weapon_num: int) -> void:
 			shoot_cooldown.wait_time = Variables.PISTOL_COOLDOWN
 			weapon.texture = PISTOL_TEXTURE
 			bullet_spawn.position = PISTOL_AMMO_POS
+			WEAPON_NUMBER = 1
 			for i in BULLETS_NODE.get_children():
 				i.texture = PISTOL_AMMO
 		2:
 			shoot_cooldown.wait_time = Variables.AUTO_COOLDOWN
 			weapon.texture = AUTO_TEXTURE
 			bullet_spawn.position = AUTO_AMMO_POS
+			WEAPON_NUMBER = 2
 			for i in BULLETS_NODE.get_children():
 				i.texture = AUTO_AMMO
 		3:
 			shoot_cooldown.wait_time = Variables.RIFLE_COOLDOWN
 			weapon.texture = RIFLE_TEXTURE
 			bullet_spawn.position = RIFLE_AMMO_POS
+			WEAPON_NUMBER = 3
 			for i in BULLETS_NODE.get_children():
 				i.texture = RIFLE_AMMO
 
-func change_health(change: float) -> void:
+func change_health(change: float, is_cost := false) -> void:
+	if !is_cost:
+		if change < 0 and !can_take_damage:
+			return
 	health += change
 	update_health_bar()
 	health_bar.value = health
-	GameJuice.freeze_frame(0.1, 0.05)
+	invincibility_timer.start()
+	can_take_damage = false
 	if change < -4.9:
 		GameJuice.hit_flash(0.05, sprite)
+		GameJuice.freeze_frame(0.1, 0.05)
 	if health <= 0.0:
 		die()
 
@@ -133,40 +152,68 @@ func update_health_bar() -> void:
 	health_tween.set_trans(Tween.TRANS_LINEAR)
 	health_tween.set_ease(Tween.EASE_IN_OUT) 
 	health_tween.tween_property(background_bar, "value", health, 1.0).set_trans(Tween.TRANS_LINEAR)
-	health_tween.set_parallel(true)
 
 func die() -> void:
 	sprite.play("die")
 	weapon_container.visible = false
 	can_control = false
-	await get_tree().create_timer(6.0).timeout
-	get_tree().reload_current_scene()
 
 func _input(_event: InputEvent) -> void:
 	if !can_control:
 		return
 	if Input.is_action_just_pressed("shoot") and can_shoot:
 		shoot()
-	if Input.is_action_pressed("steady"):
-		is_steady = true
-	else:
-		is_steady = false
+	is_steady = Input.is_action_pressed("steady")
 
 func _ready() -> void:
 	bullet_wipe.connect(_on_bullet_wipe)
 	bullets_array.resize(BULLETS_NODE.get_child_count()) 
-	change_weapon(3)
+	invincibility_timer.wait_time = Variables.INVINC_TIME 
+	change_weapon(1)
 	_init_hud()
 
 func _physics_process(delta: float) -> void:
-	# Call Functions
 	_add_gravity(delta)
 	_recoil_damping(delta)
-	_movement()
+	_movement(delta)
 	_face_direction(delta)
 	_anims()
 	_point_to_mouse(delta)
+	_limit_velocity()
+	_apply_fall_damage()
 	move_and_slide()
+	_spawn_dust_and_ss()
+
+func _spawn_dust_and_ss() -> void:
+	if !dust_ready:
+		dust_ready = true
+		in_air = !is_on_floor()
+		return
+	if !is_on_floor() and !in_air:
+		if !GameJuice.dust:
+			GameJuice.dust_particles(Vector2(global_position.x, global_position.y + 4), get_tree().root)
+		GameJuice.squish_and_stretch(true, self)
+	if is_on_floor() and in_air:
+		if !GameJuice.dust:
+			GameJuice.dust_particles(Vector2(global_position.x, global_position.y + 4), get_tree().root)
+		GameJuice.squish_and_stretch(false, self)
+	in_air = !is_on_floor()
+
+func _apply_fall_damage() -> void:
+	if is_on_floor():
+		if was_in_air:
+			var fall_distance: float = abs(fall_start_y - global_position.y)
+			if fall_distance >= Variables.FALL_DAMAGE_LIMIT:
+				var damage := (-fall_distance / 4) * pow(1.5, fall_distance / 90)
+				change_health(damage)
+			was_in_air = false
+	else:
+		if !was_in_air or velocity.y < 0.0:
+			fall_start_y = global_position.y
+		was_in_air = true
+
+func _limit_velocity() -> void:
+	velocity = velocity.limit_length(max_speed)
 
 func _init_hud() -> void:
 	health = Variables.PLAYER_HEALTH
@@ -175,18 +222,14 @@ func _init_hud() -> void:
 	health_bar.value = health
 	background_bar.value = health
 
-func _movement() -> void:
+func _movement(delta: float) -> void:
 	if !can_control:
 		return
-	var multiplier := 1.0
-	if is_steady:
-		multiplier = 0.5
 	direction = Input.get_axis("left", "right")
-	if direction:
-		is_moving = true
-		velocity.x = direction * Variables.SPEED * multiplier
-	else:
-		is_moving = false
+	is_moving = direction != 0.0
+	var target := direction * Variables.SPEED * (0.5 if is_steady else 1.0)
+	var velo_weight: float = delta * (Variables.PLAYER_ACCELERATION if direction else inertia * 0.01)
+	velocity.x = lerp(velocity.x, target, minf(velo_weight, 1.0))
 
 func _recoil_damping(delta: float) -> void:
 	if air_drag > 0.0 and not is_on_floor():
@@ -201,11 +244,13 @@ func _face_direction(delta: float) -> void:
 	if direction < 0 and is_on_floor():
 		sprite.flip_h = true
 		if is_moving:
-			camera.offset.x = lerp(camera.offset.x, -50.0, 1.0 - exp(-2.0 * delta))
+			camera_container.position.x = lerp(camera_container.position.x, -100.0, 1.0 - exp(-2.0 * delta))
+		else:
+			camera_container.position.x = lerp(camera_container.position.x, 0.0, 1.0 - exp(-2.0 * delta))
 	if direction > 0 and is_on_floor():
 		sprite.flip_h = false
 		if is_moving:
-			camera.offset.x = lerp(camera.offset.x, 50.0, 1.0 - exp(-2.0 * delta))
+			camera_container.position.x = lerp(camera_container.position.x, 100.0, 1.0 - exp(-1.0 * delta))
  
 func _anims() -> void:
 	if !can_control:
@@ -227,7 +272,6 @@ func _point_to_mouse(delta: float) -> void:
 	if !can_control:
 		return
 	if cos(weapon_container.global_rotation) < -0.05:
-
 		weapon.flip_v = true
 		if !is_moving:
 			sprite.flip_h = true
@@ -244,24 +288,21 @@ func _point_to_mouse(delta: float) -> void:
 		target_rotation = rad_to_deg(target_rotation)
 		if is_moving:
 			if !sprite.flip_h:
-				target_rotation = clampf(target_rotation, -35, 67)
+				target_rotation = clampf(target_rotation, -90, 90)
 			if sprite.flip_h:
 				if target_rotation > 0:
-					target_rotation = clampf(target_rotation, 133, 180)
+					target_rotation = clampf(target_rotation, 90, 180)
 				else:
-					target_rotation = clampf(target_rotation, -180, -133)
+					target_rotation = clampf(target_rotation, -180, -90)
 		target_rotation = deg_to_rad(target_rotation)
 		weapon_container.global_rotation = lerp_angle(weapon_container.global_rotation, target_rotation, WEAPON_ROTATION_SPEED * delta)
-	print("im not sure why but this line sometimes makes the screen tearing just not happen")
+	#print("im not sure why but this line sometimes makes the screen tearing just not happen")
 
 func _add_gravity(delta: float) -> void:
 	if not is_on_floor():
 		velocity += (get_gravity() * Variables.GRAVITY_MULTIPLIER) * delta
 	elif velocity.y > 0.0:
 		velocity.y = 0.0
-
-func _on_shoot_cooldown_timeout() -> void:
-	can_shoot = true
 
 func _on_bullet_wipe(bullet_index: int) -> void:
 	bullets_array[bullet_index] = false
@@ -271,3 +312,9 @@ func _on_bullet_wipe(bullet_index: int) -> void:
 	bullet.has_been_shot = false
 	bullet.global_rotation = 0
 	bullet.set_process(false)
+
+func _on_shoot_cooldown_timeout() -> void:
+	can_shoot = true
+
+func _on_invincibility_timer_timeout() -> void:
+	can_take_damage = true

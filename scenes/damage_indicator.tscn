@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://dbtygkn2gx5qh"]
+
+[ext_resource type="FontFile" uid="uid://w4uk2frjs4uu" path="res://assets/font.ttf" id="1_ltrgt"]
+
+[node name="Damage Indicator" type="Label" unique_id=1652190408]
+theme_override_constants/outline_size = 1
+theme_override_fonts/font = ExtResource("1_ltrgt")
+theme_override_font_sizes/font_size = 10
+text = "10"

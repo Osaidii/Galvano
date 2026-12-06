@@ -1,0 +1,86 @@
+[gd_scene format=3 uid="uid://ddfrt23b7d6qc"]
+
+[ext_resource type="Texture2D" uid="uid://ccyjxvx8wukta" path="res://assets/dust/1.png" id="1_1kmfj"]
+[ext_resource type="Texture2D" uid="uid://e1w8e03f22h2" path="res://assets/dust/2.png" id="2_5s2k0"]
+[ext_resource type="Texture2D" uid="uid://dv4e58xnsagth" path="res://assets/dust/3.png" id="3_popga"]
+[ext_resource type="Texture2D" uid="uid://b5lypfm7s1q1b" path="res://assets/dust/4.png" id="4_d3qkf"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hnd3e"]
+atlas = ExtResource("1_1kmfj")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q24qh"]
+atlas = ExtResource("2_5s2k0")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tt462"]
+atlas = ExtResource("3_popga")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nh35r"]
+atlas = ExtResource("4_d3qkf")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1kmfj"]
+atlas = ExtResource("1_1kmfj")
+region = Rect2(0, 0, 8, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5s2k0"]
+atlas = ExtResource("2_5s2k0")
+region = Rect2(8, 0, 8, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_popga"]
+atlas = ExtResource("3_popga")
+region = Rect2(8, 0, 8, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d3qkf"]
+atlas = ExtResource("4_d3qkf")
+region = Rect2(8, 0, 8, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_104rq"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hnd3e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q24qh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tt462")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nh35r")
+}],
+"loop": 0,
+"name": &"full dust",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1kmfj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5s2k0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_popga")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d3qkf")
+}],
+"loop": 1,
+"name": &"half dust",
+"speed": 5.0
+}, {
+"frames": [],
+"loop": 0,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[node name="Dust" type="AnimatedSprite2D" unique_id=1129000523]
+position = Vector2(-0.71684587, 0)
+sprite_frames = SubResource("SpriteFrames_104rq")
+animation = &"half dust"
+autoplay = "idle"

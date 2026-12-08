@@ -12,15 +12,17 @@ extends CharacterBody2D
 @onready var health_bar: TextureProgressBar = %"Health Bar"
 @onready var camera_container: Node2D = %"Camera Container"
 @onready var invincibility_timer: Timer = %"Invincibility Timer"
+@onready var collision: CollisionShape2D = %Collision
+@onready var left: RayCast2D = %Left
+@onready var right: RayCast2D = %Right
 
 @export var WEAPON_NUMBER := 1
 @export var WEAPON_ROTATION_SPEED: float = 6.0
 @export var BULLETS_NODE: Node2D
-
-@export var max_speed: float = 600.0
-@export var air_drag: float = 1.0
-@export var ground_friction: float = 600.0
-@export var inertia := 2
+@export var MAX_SPEED: float = 600.0
+@export var AIR_DRAG: float = 1.0
+@export var GROUND_FRICTION: float = 600.0
+@export var INERTIA := 2
 
 const BULLET_SCENE = preload("uid://cg0qgmbho8rij")
 const AUTO_TEXTURE = preload("uid://c4d3uqi31eu05")
@@ -49,6 +51,9 @@ var was_in_air := false
 var fall_start_y := 0.0
 var in_air: bool
 var dust_ready := false
+var is_flipped := false
+var prev_is_moving := false
+var is_squishing := false
 
 signal bullet_wipe(bullet_num: int)
 
@@ -181,22 +186,35 @@ func _physics_process(delta: float) -> void:
 	_point_to_mouse(delta)
 	_limit_velocity()
 	_apply_fall_damage()
+	_apply_head_nudge()
 	move_and_slide()
 	_spawn_dust_and_ss()
+	sprite.offset.x = -2.0 if sprite.flip_h else 0.0
+
+func _apply_head_nudge() -> void:
+	var head_collision := [left.is_colliding(), right.is_colliding()]
+	match head_collision:
+		[true, false]:
+			global_position.x += 5
+		[false, true]:
+			global_position.x -= 5
 
 func _spawn_dust_and_ss() -> void:
 	if !dust_ready:
 		dust_ready = true
 		in_air = !is_on_floor()
 		return
+	if prev_is_moving == false and is_moving == true:
+		GameJuice.dust_particles(Vector2(global_position.x, global_position.y + 5), get_tree().root, int(direction))
+	prev_is_moving = is_moving
 	if !is_on_floor() and !in_air:
-		if !GameJuice.dust:
-			GameJuice.dust_particles(Vector2(global_position.x, global_position.y + 4), get_tree().root)
-		GameJuice.squish_and_stretch(true, self)
+		if !GameJuice.dust_spawned:
+			GameJuice.dust_particles(Vector2(global_position.x, global_position.y + 5), get_tree().root)
+		GameJuice.squish_and_stretch(true, sprite)
 	if is_on_floor() and in_air:
-		if !GameJuice.dust:
+		if !GameJuice.dust_spawned:
 			GameJuice.dust_particles(Vector2(global_position.x, global_position.y + 4), get_tree().root)
-		GameJuice.squish_and_stretch(false, self)
+		GameJuice.squish_and_stretch(false, sprite)
 	in_air = !is_on_floor()
 
 func _apply_fall_damage() -> void:
@@ -204,8 +222,9 @@ func _apply_fall_damage() -> void:
 		if was_in_air:
 			var fall_distance: float = abs(fall_start_y - global_position.y)
 			if fall_distance >= Variables.FALL_DAMAGE_LIMIT:
-				var damage := (-fall_distance / 4) * pow(1.5, fall_distance / 90)
-				change_health(damage)
+				var damage := (fall_distance - Variables.FALL_DAMAGE_LIMIT) / 6
+				damage = pow(damage, 1.2)
+				change_health(-damage)
 			was_in_air = false
 	else:
 		if !was_in_air or velocity.y < 0.0:
@@ -213,7 +232,7 @@ func _apply_fall_damage() -> void:
 		was_in_air = true
 
 func _limit_velocity() -> void:
-	velocity = velocity.limit_length(max_speed)
+	velocity = velocity.limit_length(MAX_SPEED)
 
 func _init_hud() -> void:
 	health = Variables.PLAYER_HEALTH
@@ -228,15 +247,15 @@ func _movement(delta: float) -> void:
 	direction = Input.get_axis("left", "right")
 	is_moving = direction != 0.0
 	var target := direction * Variables.SPEED * (0.5 if is_steady else 1.0)
-	var velo_weight: float = delta * (Variables.PLAYER_ACCELERATION if direction else inertia * 0.01)
+	var velo_weight: float = delta * (Variables.PLAYER_ACCELERATION if direction else INERTIA * 0.01)
 	velocity.x = lerp(velocity.x, target, minf(velo_weight, 1.0))
 
 func _recoil_damping(delta: float) -> void:
-	if air_drag > 0.0 and not is_on_floor():
-		velocity *= 1.0 - air_drag * delta
-	if is_on_floor() and ground_friction > 0.0:
-		velocity.x = move_toward(velocity.x, 0.0, ground_friction * delta * 2)
-	velocity = velocity.limit_length(max_speed)
+	if AIR_DRAG > 0.0 and not is_on_floor():
+		velocity *= 1.0 - AIR_DRAG * delta
+	if is_on_floor() and GROUND_FRICTION > 0.0:
+		velocity.x = move_toward(velocity.x, 0.0, GROUND_FRICTION * delta * 2)
+	velocity = velocity.limit_length(MAX_SPEED)
 
 func _face_direction(delta: float) -> void:
 	if !can_control:
@@ -247,10 +266,15 @@ func _face_direction(delta: float) -> void:
 			camera_container.position.x = lerp(camera_container.position.x, -100.0, 1.0 - exp(-2.0 * delta))
 		else:
 			camera_container.position.x = lerp(camera_container.position.x, 0.0, 1.0 - exp(-2.0 * delta))
+		sprite.offset.x = -2
 	if direction > 0 and is_on_floor():
 		sprite.flip_h = false
 		if is_moving:
 			camera_container.position.x = lerp(camera_container.position.x, 100.0, 1.0 - exp(-1.0 * delta))
+		else:
+			camera_container.position.x = lerp(camera_container.position.x, 0.0, 1.0 - exp(-2.0 * delta))
+		sprite.offset.x = 0
+	is_flipped = sprite.flip_h
  
 func _anims() -> void:
 	if !can_control:
@@ -276,11 +300,13 @@ func _point_to_mouse(delta: float) -> void:
 		if !is_moving:
 			sprite.flip_h = true
 		bullet_spawn.position.y = 2
+		sprite.offset.x = -2
 	elif cos(weapon_container.global_rotation) > 0.05:
 		weapon.flip_v = false
 		bullet_spawn.position.y = -2
 		if !is_moving:
 			sprite.flip_h = false
+		sprite.offset.x = 0
 	var mouse_pos := get_global_mouse_position()
 	var mouse_direction := mouse_pos - weapon_container.global_position
 	if mouse_direction.length_squared() > 1.0:

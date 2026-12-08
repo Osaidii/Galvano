@@ -28,5 +28,3 @@ extends Node2D
 # can rust metal
 # electricity
 # dust particles
-
-# hud randomly keeps moving

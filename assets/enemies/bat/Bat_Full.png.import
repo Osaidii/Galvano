@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvku4jv8qd7pc"
-path="res://.godot/imported/health backlay.png-a1b4e18a9e0de101330b9f2186af333b.ctex"
+uid="uid://bt0kogh7ig57v"
+path="res://.godot/imported/Bat_Full.png-1be218abf69abb02d388c0f5e2370af8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/health bar/health backlay.png"
-dest_files=["res://.godot/imported/health backlay.png-a1b4e18a9e0de101330b9f2186af333b.ctex"]
+source_file="res://assets/enemies/bat/Bat_Full.png"
+dest_files=["res://.godot/imported/Bat_Full.png-1be218abf69abb02d388c0f5e2370af8.ctex"]
 
 [params]
 

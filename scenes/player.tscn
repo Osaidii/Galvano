@@ -4,10 +4,9 @@
 [ext_resource type="Texture2D" uid="uid://dnvg8a2yb25gl" path="res://assets/player.png" id="2_60mlk"]
 [ext_resource type="Texture2D" uid="uid://c1ja5ejrxr6cg" path="res://assets/explosions/die explosion.png" id="3_4ni07"]
 [ext_resource type="Texture2D" uid="uid://copwrgh0t04iv" path="res://assets/explosions/small muzzle.png" id="5_smehm"]
-[ext_resource type="Script" uid="uid://biif5ygqmcv0u" path="res://temp.gd" id="6_ur7pv"]
-[ext_resource type="Texture2D" uid="uid://nwgde0lsw6np" path="res://assets/health bar/health bar background.png" id="20_a38lo"]
-[ext_resource type="Texture2D" uid="uid://bvku4jv8qd7pc" path="res://assets/health bar/health backlay.png" id="21_4ni07"]
-[ext_resource type="Texture2D" uid="uid://djqmfmq3o36i" path="res://assets/health bar/metal health.png" id="22_l71n6"]
+[ext_resource type="Texture2D" uid="uid://nwgde0lsw6np" path="res://assets/ui/health bar background.png" id="6_smehm"]
+[ext_resource type="Texture2D" uid="uid://bvku4jv8qd7pc" path="res://assets/ui/health backlay.png" id="7_ur7pv"]
+[ext_resource type="Texture2D" uid="uid://djqmfmq3o36i" path="res://assets/ui/metal health.png" id="8_y4r1p"]
 [ext_resource type="Texture2D" uid="uid://ba4yg12kbfmrx" path="res://assets/guns/rifle.png" id="29_4gjji"]
 
 [sub_resource type="Shader" id="Shader_u2ulf"]
@@ -168,6 +167,10 @@ region = Rect2(0, 256, 64, 64)
 [sub_resource type="AtlasTexture" id="AtlasTexture_vx63k"]
 atlas = ExtResource("3_4ni07")
 region = Rect2(64, 256, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_smehm"]
+atlas = ExtResource("2_60mlk")
+region = Rect2(64, 120, 64, 40)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_5eiju"]
 atlas = ExtResource("2_60mlk")
@@ -426,10 +429,13 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_vx63k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_smehm")
 }],
 "loop": 0,
 "name": &"die",
-"speed": 16.0
+"speed": 18.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -747,6 +753,7 @@ target_position = Vector2(0, 10)
 
 [node name="Invincibility Timer" type="Timer" parent="." unique_id=1817045619]
 unique_name_in_owner = true
+one_shot = true
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=764730835]
 
@@ -760,12 +767,11 @@ offset_top = -35.0
 offset_right = 217.0
 grow_vertical = 0
 scale = Vector2(0.787, 0.665)
-script = ExtResource("6_ur7pv")
 
 [node name="Background" type="Sprite2D" parent="HUD/Health System" unique_id=1732032862]
 position = Vector2(99.5, 15)
 scale = Vector2(1.975, 1.805)
-texture = ExtResource("20_a38lo")
+texture = ExtResource("6_smehm")
 
 [node name="Background Bar" type="TextureProgressBar" parent="HUD/Health System" unique_id=1117071929]
 unique_name_in_owner = true
@@ -775,7 +781,7 @@ offset_bottom = 15.000004
 scale = Vector2(1.99, 1.99)
 step = 0.5
 value = 100.0
-texture_progress = ExtResource("21_4ni07")
+texture_progress = ExtResource("7_ur7pv")
 
 [node name="Health Bar" type="TextureProgressBar" parent="HUD/Health System" unique_id=385660271]
 unique_name_in_owner = true
@@ -785,7 +791,7 @@ offset_bottom = 15.0
 scale = Vector2(1.99, 1.99)
 value = 100.0
 rounded = true
-texture_progress = ExtResource("22_l71n6")
+texture_progress = ExtResource("8_y4r1p")
 
 [connection signal="timeout" from="Weapon Container/Shoot Cooldown" to="." method="_on_shoot_cooldown_timeout"]
 [connection signal="timeout" from="Invincibility Timer" to="." method="_on_invincibility_timer_timeout"]

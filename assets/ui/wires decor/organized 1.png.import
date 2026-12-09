@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djqmfmq3o36i"
-path="res://.godot/imported/metal health.png-33f7dc172124b0da17208df36dcec554.ctex"
+uid="uid://ckfsl3y3bafgo"
+path="res://.godot/imported/organized 1.png-6797bb0dbd0af4618e27993a3089c7c5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/health bar/metal health.png"
-dest_files=["res://.godot/imported/metal health.png-33f7dc172124b0da17208df36dcec554.ctex"]
+source_file="res://assets/ui/wires decor/organized 1.png"
+dest_files=["res://.godot/imported/organized 1.png-6797bb0dbd0af4618e27993a3089c7c5.ctex"]
 
 [params]
 

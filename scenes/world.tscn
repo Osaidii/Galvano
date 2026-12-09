@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://cg0qgmbho8rij" path="res://scenes/bullet.tscn" id="1_k0juu"]
 [ext_resource type="PackedScene" uid="uid://d0gfaxwll8rpy" path="res://scenes/player.tscn" id="1_nnsk1"]
 [ext_resource type="PackedScene" uid="uid://cvfjai47nexan" path="res://scenes/factory.tscn" id="3_4wyf3"]
+[ext_resource type="PackedScene" uid="uid://by8bjpex5h06p" path="res://scenes/rat.tscn" id="4_k0juu"]
 
 [node name="World" type="Node2D" unique_id=1203587650]
 
@@ -79,3 +80,6 @@ BULLETS_NODE = NodePath("../Bullets")
 
 [node name="Lighting" type="CanvasModulate" parent="." unique_id=1352049197]
 color = Color(0.8627451, 0.8627451, 0.8627451, 1)
+
+[node name="Rat" parent="." unique_id=128422704 instance=ExtResource("4_k0juu")]
+position = Vector2(238, -44)

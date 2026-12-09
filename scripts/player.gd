@@ -17,9 +17,7 @@ extends CharacterBody2D
 @onready var right: RayCast2D = %Right
 
 @export var WEAPON_NUMBER := 1
-@export var WEAPON_ROTATION_SPEED: float = 6.0
 @export var BULLETS_NODE: Node2D
-@export var MAX_SPEED: float = 600.0
 @export var AIR_DRAG: float = 1.0
 @export var GROUND_FRICTION: float = 600.0
 @export var INERTIA := 2
@@ -132,11 +130,11 @@ func change_weapon(weapon_num: int) -> void:
 				i.texture = RIFLE_AMMO
 
 func change_health(change: float, is_cost := false) -> void:
-	if !is_cost:
-		if change < 0 and !can_take_damage:
-			return
+	if !can_take_damage and change < 0:
+		return
 	health += change
-	update_health_bar()
+	if !is_cost:
+		update_health_bar()
 	health_bar.value = health
 	invincibility_timer.start()
 	can_take_damage = false
@@ -174,19 +172,18 @@ func _ready() -> void:
 	bullet_wipe.connect(_on_bullet_wipe)
 	bullets_array.resize(BULLETS_NODE.get_child_count()) 
 	invincibility_timer.wait_time = Variables.INVINC_TIME 
-	change_weapon(1)
+	change_weapon(2)
 	_init_hud()
 
 func _physics_process(delta: float) -> void:
-	_add_gravity(delta)
 	_recoil_damping(delta)
 	_movement(delta)
 	_face_direction(delta)
 	_anims()
 	_point_to_mouse(delta)
-	_limit_velocity()
 	_apply_fall_damage()
 	_apply_head_nudge()
+	_add_gravity_and_limit_velo(delta)
 	move_and_slide()
 	_spawn_dust_and_ss()
 	sprite.offset.x = -2.0 if sprite.flip_h else 0.0
@@ -222,17 +219,14 @@ func _apply_fall_damage() -> void:
 		if was_in_air:
 			var fall_distance: float = abs(fall_start_y - global_position.y)
 			if fall_distance >= Variables.FALL_DAMAGE_LIMIT:
-				var damage := (fall_distance - Variables.FALL_DAMAGE_LIMIT) / 6
-				damage = pow(damage, 1.2)
+				var damage := (fall_distance - Variables.FALL_DAMAGE_LIMIT) / 8
+				damage = pow(damage, 1.5)
 				change_health(-damage)
 			was_in_air = false
 	else:
 		if !was_in_air or velocity.y < 0.0:
 			fall_start_y = global_position.y
 		was_in_air = true
-
-func _limit_velocity() -> void:
-	velocity = velocity.limit_length(MAX_SPEED)
 
 func _init_hud() -> void:
 	health = Variables.PLAYER_HEALTH
@@ -255,7 +249,6 @@ func _recoil_damping(delta: float) -> void:
 		velocity *= 1.0 - AIR_DRAG * delta
 	if is_on_floor() and GROUND_FRICTION > 0.0:
 		velocity.x = move_toward(velocity.x, 0.0, GROUND_FRICTION * delta * 2)
-	velocity = velocity.limit_length(MAX_SPEED)
 
 func _face_direction(delta: float) -> void:
 	if !can_control:
@@ -274,6 +267,10 @@ func _face_direction(delta: float) -> void:
 		else:
 			camera_container.position.x = lerp(camera_container.position.x, 0.0, 1.0 - exp(-2.0 * delta))
 		sprite.offset.x = 0
+	if !is_on_floor() and velocity.y < 0.0:
+		camera_container.position.y = lerp(camera_container.position.y, 75.0, 1.0 - exp(-1.0 * delta))
+	else:
+		camera_container.position.y = lerp(camera_container.position.y, -40.0, 1.0 - exp(-2.0 * delta))
 	is_flipped = sprite.flip_h
  
 func _anims() -> void:
@@ -289,6 +286,8 @@ func _anims() -> void:
 			sprite.play("walk")
 			return
 		sprite.play("run")
+	elif abs(velocity.x) > 50 or abs(velocity.y) > 50:
+		sprite.play("jump")
 	else:
 		sprite.play("idle")
 
@@ -321,14 +320,15 @@ func _point_to_mouse(delta: float) -> void:
 				else:
 					target_rotation = clampf(target_rotation, -180, -90)
 		target_rotation = deg_to_rad(target_rotation)
-		weapon_container.global_rotation = lerp_angle(weapon_container.global_rotation, target_rotation, WEAPON_ROTATION_SPEED * delta)
-	#print("im not sure why but this line sometimes makes the screen tearing just not happen")
+		weapon_container.global_rotation = lerp_angle(weapon_container.global_rotation, target_rotation, Variables.WEAPON_ROTATION_SPEED * delta)
 
-func _add_gravity(delta: float) -> void:
+func _add_gravity_and_limit_velo(delta: float) -> void:
 	if not is_on_floor():
 		velocity += (get_gravity() * Variables.GRAVITY_MULTIPLIER) * delta
 	elif velocity.y > 0.0:
 		velocity.y = 0.0
+	velocity.x = clampf(velocity.x, -Variables.MAX_VELOCITY.x, Variables.MAX_VELOCITY.x)
+	velocity.y = clampf(velocity.y, -Variables.MAX_VELOCITY.y, Variables.MAX_VELOCITY.y)
 
 func _on_bullet_wipe(bullet_index: int) -> void:
 	bullets_array[bullet_index] = false

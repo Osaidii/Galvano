@@ -18,7 +18,6 @@ func _on_checker_body_entered(body: Node2D) -> void:
 	match texture.resource_path:
 		PISTOL_AMMO:
 			damage = Variables.PISTOL_DAMAGE
-			print("here")
 		AUTO_AMMO:
 			damage = Variables.AUTO_DAMAGE
 		RIFLE_AMMO:

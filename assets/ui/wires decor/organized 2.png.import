@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dno2q7ok8ytja"
-path="res://.godot/imported/3XAkE+.jpg-f3e8de857e96ca830c2324aa33898681.ctex"
+uid="uid://cnw7fuvp5gc6r"
+path="res://.godot/imported/organized 2.png-79ad4452b8cbaacbc1ccbe3af5d5a552.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/3XAkE+.jpg"
-dest_files=["res://.godot/imported/3XAkE+.jpg-f3e8de857e96ca830c2324aa33898681.ctex"]
+source_file="res://assets/ui/wires decor/organized 2.png"
+dest_files=["res://.godot/imported/organized 2.png-79ad4452b8cbaacbc1ccbe3af5d5a552.ctex"]
 
 [params]
 

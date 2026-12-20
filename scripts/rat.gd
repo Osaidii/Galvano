@@ -6,6 +6,8 @@ extends CharacterBody2D
 @onready var background_bar: ProgressBar = %"Background Bar"
 @onready var health_bar: ProgressBar = %"Health Bar"
 @onready var invincibility_timer: Timer = %"Invincibility Timer"
+@onready var attack_cooldown: Timer = $"Attack Cooldown"
+@onready var floor_checker: RayCast2D = %"Floor Checker"
 
 var direction: float
 var is_moving := false
@@ -19,8 +21,15 @@ var is_dead := false
 var player: Player
 var player_in_range := false
 var is_attacking := false
+var player_was_in_range := false
+var last_moving_dir := 0.0
+var keep_moving_time := 0.0
+var run_away := false
+var still_for_cd := false
 
-func change_health(change: float) -> void:
+signal got_hit(change: float, shooter: Player)
+
+func change_health(change: float, shooter: Player = null) -> void:
 	if !can_take_damage:
 		return
 	health += change
@@ -33,13 +42,27 @@ func change_health(change: float) -> void:
 		GameJuice.freeze_frame(0.1, 0.05)
 	if health <= 0.0:
 		die()
+	if !player and shooter:
+		player = shooter
+		player_in_range = true
 
 func attack() -> void:
-	if !(abs(player.global_position.x - global_position.x) <= Variables.RAT_ATTACK_RANGE) and player and !is_attacking:
+	if not player or is_attacking or is_dead:
+		return
+	if !(abs(player.global_position.x - global_position.x) <= Variables.RAT_ATTACK_RANGE):
 		return
 	is_attacking = true
 	sprite.play("attack")
 	special_anim_playing = true
+	direction = signf(player.global_position.x - global_position.x)
+	last_moving_dir = direction
+	var target_speed := direction * Variables.RAT_SPEED * 0.7
+	var accel: float = Variables.RAT_ACCELERATION if direction else 1.0 * 0.01
+	var weight := 1.0 - exp(-accel * get_physics_process_delta_time())
+	velocity.x = lerp(velocity.x, target_speed, weight)
+	velocity.y = -100
+	run_away = true
+	attack_cooldown.start()
 
 func update_health_bar() -> void:
 	var health_for_check := health
@@ -58,12 +81,14 @@ func die() -> void:
 		return
 	is_dead = true
 	sprite.play("die")
-	collision.disabled = true
 	await get_tree().create_timer(2.0).timeout
 	queue_free()
+	velocity *= 0.6
 
 func _ready() -> void:
+	got_hit.connect(change_health)
 	health = Variables.RAT_HEALTH
+	attack_cooldown.wait_time = Variables.RAT_COOLDOWN
 
 func _physics_process(delta: float) -> void:
 	_movement(delta)
@@ -74,25 +99,44 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 func _movement(delta: float) -> void:
-	if player and player_in_range:
-		if abs(player.global_position.x - global_position.x) > Variables.RAT_STOP_AWAY:
+	if is_dead:
+		return
+	if keep_moving_time > 0.0:
+		keep_moving_time -= delta
+	still_for_cd = false
+	if !floor_checker.is_colliding()and is_on_floor() and run_away and keep_moving_time > 0.0:
+		still_for_cd = true
+	var in_range := player != null and player_in_range
+	var target_speed := 0.0
+	is_moving = false
+	if run_away:
+		target_speed = direction * Variables.RAT_SPEED
+	elif in_range:
+		var dist := Vector2(abs(player.global_position.x - global_position.x), abs(player.global_position.y - global_position.y))
+		if dist.x > Variables.RAT_STOP_AWAY:
 			direction = signf(player.global_position.x - global_position.x)
+			last_moving_dir = direction
+			keep_moving_time = Variables.OUT_RANGE_SEARCHING_TIME
 			is_moving = direction != 0.0
-			var target := direction * Variables.SPEED
-			var velo_weight: float = delta * (Variables.PLAYER_ACCELERATION if direction else 1.0 * 0.01)
-			velocity.x = lerp(velocity.x, target, minf(velo_weight, 1.0))
-			is_moving = true
-		else:
-			velocity.x /= 2
-			is_moving = false
-		if abs(player.global_position.x - global_position.x) <= Variables.RAT_ATTACK_RANGE:
+			target_speed = direction * Variables.RAT_SPEED
+			player_was_in_range = true
+		if dist.x <= Variables.RAT_STOP_AWAY and dist.y <= Variables.RAT_STOP_AWAY and not run_away:
 			attack()
+	elif keep_moving_time > 0.0:
+		direction = last_moving_dir
+		is_moving = true
+		target_speed = last_moving_dir * Variables.RAT_SPEED
+	if is_attacking or still_for_cd:
+		if still_for_cd:
+			is_moving = false
+		return
+	var accel: float = Variables.RAT_ACCELERATION if direction else 1.0 * 0.01
+	var weight := 1.0 - exp(-accel * delta)
+	velocity.x = lerp(velocity.x, target_speed, weight)
 
 func _anims() -> void:
 	if special_anim_playing or is_dead:
 		return
-	if is_moving:
-		sprite.play("run")
 	elif !is_on_floor():
 		sprite.play("jump")
 	else:
@@ -117,15 +161,18 @@ func _face_direction() -> void:
 		return
 	if direction < 0 and is_on_floor():
 		sprite.flip_h = true
+		floor_checker.position.x = -30
 	if direction > 0 and is_on_floor():
 		sprite.flip_h = false
+		floor_checker.position.x = 30
 
 func _add_gravity_and_limit_velo(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	elif velocity.y > 0.0:
 		velocity.y = 0.0
-	velocity.x = clampf(velocity.x, -Variables.RAT_MAX_VELOCITY.x, Variables.RAT_MAX_VELOCITY.x)
+	if not is_attacking:
+		velocity.x = clampf(velocity.x, -Variables.RAT_MAX_VELOCITY.x, Variables.RAT_MAX_VELOCITY.x)
 	velocity.y = clampf(velocity.y, -Variables.RAT_MAX_VELOCITY.y, Variables.RAT_MAX_VELOCITY.y)
 
 func _on_invincibility_timer_timeout() -> void:
@@ -144,6 +191,13 @@ func _on_check_zone_body_entered(body: Node2D) -> void:
 		player_in_range = true
 
 func _on_check_zone_body_exited(body: Node2D) -> void:
-	if body is Player:
+	if body is Player and !run_away:
 		player = null
 		player_in_range = false
+
+func _on_attack_cooldown_timeout() -> void:
+	run_away = false
+
+func _on_hitbox_area_entered(area: Area2D) -> void:
+	if area.get_parent() is Player and area.name == "Hurtbox":
+		area.get_parent().got_hit.emit(-Variables.RAT_DAMAGE)

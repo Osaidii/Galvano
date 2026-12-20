@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c05nbo27ywm5s"
-path="res://.godot/imported/bg.png-426dece53d97f284dc56d7a830fbbde5.ctex"
+uid="uid://3trny0sl7gkk"
+path="res://.godot/imported/Money.png-e4e3aa70a8435fb0f115cc6ed126da56.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/parralax/bg.png"
-dest_files=["res://.godot/imported/bg.png-426dece53d97f284dc56d7a830fbbde5.ctex"]
+source_file="res://assets/Money.png"
+dest_files=["res://.godot/imported/Money.png-e4e3aa70a8435fb0f115cc6ed126da56.ctex"]
 
 [params]
 

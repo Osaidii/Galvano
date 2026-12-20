@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://btptyitul2usi"
-path="res://.godot/imported/skill-foreground.png-3e939b86772aff0db744497c85d7bbd4.ctex"
+uid="uid://cm64o006r2ksp"
+path="res://.godot/imported/transporter right.png-f3ed7cd1096c1c0b563b942a74af53cc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/parralax/skill-foreground.png"
-dest_files=["res://.godot/imported/skill-foreground.png-3e939b86772aff0db744497c85d7bbd4.ctex"]
+source_file="res://assets/worldbuilding/transporter right.png"
+dest_files=["res://.godot/imported/transporter right.png-f3ed7cd1096c1c0b563b942a74af53cc.ctex"]
 
 [params]
 

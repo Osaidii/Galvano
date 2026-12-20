@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmtod4a2kn5st"
-path="res://.godot/imported/far-buildings.png-4ad4d9672c4053b3c02eb9822865a50f.ctex"
+uid="uid://wggqjxipteso"
+path="res://.godot/imported/screen 2.png-1e2757315ea89e31a5f22722b41b359c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/parralax/far-buildings.png"
-dest_files=["res://.godot/imported/far-buildings.png-4ad4d9672c4053b3c02eb9822865a50f.ctex"]
+source_file="res://assets/worldbuilding/screen 2.png"
+dest_files=["res://.godot/imported/screen 2.png-1e2757315ea89e31a5f22722b41b359c.ctex"]
 
 [params]
 

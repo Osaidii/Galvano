@@ -52,8 +52,11 @@ var dust_ready := false
 var is_flipped := false
 var prev_is_moving := false
 var is_squishing := false
+var ammo_in_mag := 0
+var reload_time := 0.0
 
 signal bullet_wipe(bullet_num: int)
+signal got_hit(change: float, shooter: CharacterBody2D)
 
 func shoot() -> void:
 	if !can_control:
@@ -75,19 +78,20 @@ func shoot() -> void:
 	bullet_to_use.set_process(true)
 	bullet_to_use.has_been_shot = true
 	bullet_to_use.t = 0
+	bullet_to_use.ammo_type = WEAPON_NUMBER - 1
 	can_shoot = false
 	shoot_cooldown.start()
 	match WEAPON_NUMBER:
 		1:
-			change_health(Variables.PISTOL_COST, true)
+			change_health(Variables.PISTOL_COST, null, true)
 			GameJuice.damage_indicator(Variables.PISTOL_COST, self, false)
 			GameJuice.screen_shake(Variables.PISTOL_SHAKE, 0.2, camera)
 		2:
-			change_health(Variables.AUTO_COST, true)
+			change_health(Variables.AUTO_COST, null, true)
 			GameJuice.damage_indicator(Variables.AUTO_COST, self, false)
 			GameJuice.screen_shake(Variables.AUTO_SHAKE, 0.1, camera)
 		3:
-			change_health(Variables.RIFLE_COST, true)
+			change_health(Variables.RIFLE_COST, null, true)
 			GameJuice.damage_indicator(Variables.RIFLE_COST, self, false)
 			GameJuice.screen_shake(Variables.RIFLE_SHAKE, 0.3, camera)
 	apply_recoil()
@@ -112,12 +116,16 @@ func change_weapon(weapon_num: int) -> void:
 			weapon.texture = PISTOL_TEXTURE
 			bullet_spawn.position = PISTOL_AMMO_POS
 			WEAPON_NUMBER = 1
+			ammo_in_mag = Variables.PISTOL_MAG
+			reload_time = Variables.PISTOL_RELOAD
 			for i in BULLETS_NODE.get_children():
 				i.texture = PISTOL_AMMO
 		2:
 			shoot_cooldown.wait_time = Variables.AUTO_COOLDOWN
 			weapon.texture = AUTO_TEXTURE
 			bullet_spawn.position = AUTO_AMMO_POS
+			ammo_in_mag = Variables.AUTO_MAG
+			reload_time = Variables.AUTO_RELOAD
 			WEAPON_NUMBER = 2
 			for i in BULLETS_NODE.get_children():
 				i.texture = AUTO_AMMO
@@ -125,19 +133,21 @@ func change_weapon(weapon_num: int) -> void:
 			shoot_cooldown.wait_time = Variables.RIFLE_COOLDOWN
 			weapon.texture = RIFLE_TEXTURE
 			bullet_spawn.position = RIFLE_AMMO_POS
+			ammo_in_mag = Variables.RIFLE_MAG
+			reload_time = Variables.RIFLE_RELOAD
 			WEAPON_NUMBER = 3
 			for i in BULLETS_NODE.get_children():
 				i.texture = RIFLE_AMMO
 
-func change_health(change: float, is_cost := false) -> void:
+func change_health(change: float, _shooter: CharacterBody2D = null,is_cost := false) -> void:
 	if !can_take_damage and change < 0:
 		return
 	health += change
 	if !is_cost:
 		update_health_bar()
+		can_take_damage = false
+		invincibility_timer.start()
 	health_bar.value = health
-	invincibility_timer.start()
-	can_take_damage = false
 	if change < -4.9:
 		GameJuice.hit_flash(0.05, sprite)
 		GameJuice.freeze_frame(0.1, 0.05)
@@ -170,9 +180,10 @@ func _input(_event: InputEvent) -> void:
 
 func _ready() -> void:
 	bullet_wipe.connect(_on_bullet_wipe)
+	got_hit.connect(change_health)
 	bullets_array.resize(BULLETS_NODE.get_child_count()) 
 	invincibility_timer.wait_time = Variables.INVINC_TIME 
-	change_weapon(2)
+	change_weapon(1)
 	_init_hud()
 
 func _physics_process(delta: float) -> void:
@@ -236,7 +247,7 @@ func _init_hud() -> void:
 	background_bar.value = health
 
 func _movement(delta: float) -> void:
-	if !can_control:
+	if !can_control or !is_on_floor():
 		return
 	direction = Input.get_axis("left", "right")
 	is_moving = direction != 0.0

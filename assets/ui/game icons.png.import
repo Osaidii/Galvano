@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://p31k18kykkuy"
-path="res://.godot/imported/buildings.png-cda70aed03883fb130c64064ba3c5494.ctex"
+uid="uid://bdq4c3rwv57v0"
+path="res://.godot/imported/game icons.png-a2a670a5a6340590942aabb698d10f14.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/parralax/buildings.png"
-dest_files=["res://.godot/imported/buildings.png-cda70aed03883fb130c64064ba3c5494.ctex"]
+source_file="res://assets/ui/game icons.png"
+dest_files=["res://.godot/imported/game icons.png-a2a670a5a6340590942aabb698d10f14.ctex"]
 
 [params]
 

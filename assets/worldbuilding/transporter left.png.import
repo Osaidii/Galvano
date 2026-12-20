@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b82n05lur0vt5"
-path="res://.godot/imported/health alt bg.png-972288fdaeabc32a64e769012dbf68e6.ctex"
+uid="uid://7yam13ydmbe8"
+path="res://.godot/imported/transporter left.png-f69ff57b9528f9be8e5ee959fb8dd379.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/health alt bg.png"
-dest_files=["res://.godot/imported/health alt bg.png-972288fdaeabc32a64e769012dbf68e6.ctex"]
+source_file="res://assets/worldbuilding/transporter left.png"
+dest_files=["res://.godot/imported/transporter left.png-f69ff57b9528f9be8e5ee959fb8dd379.ctex"]
 
 [params]
 

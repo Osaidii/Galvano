@@ -11,6 +11,12 @@ LMB – Shoot
 9 – Debugging Mode  
 W / S – Move (Only in Debugging Mode)  
 
+## Play
+Download [here](https://github.com/Osaidii/Galvano/releases/tag/Alpha).  
+Run.  
+Play.  
+
+##
 Galvano is not complete.  
 I intend to add a lot of stuff like lots more gameplay, enemies and lots of lore.  
 This source files of the game are use free to use and modify!  

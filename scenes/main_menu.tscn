@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://c6n8m2wajlsaj" path="res://scripts/main_menu.gd" id="1_ekxnf"]
 [ext_resource type="FontFile" uid="uid://htwdqorjexby" path="res://assets/font.otf" id="2_bqqt6"]
+[ext_resource type="FontFile" uid="uid://w4uk2frjs4uu" path="res://assets/font.ttf" id="3_bqqt6"]
 
 [node name="Control" type="Control" unique_id=1347754225]
 layout_mode = 3
@@ -15,10 +16,21 @@ script = ExtResource("1_ekxnf")
 [node name="Play" type="Button" parent="." unique_id=1293698836]
 layout_mode = 0
 offset_left = 228.0
-offset_top = 148.0
+offset_top = 139.0
 offset_right = 403.0
-offset_bottom = 207.0
+offset_bottom = 198.0
 theme_override_fonts/font = ExtResource("2_bqqt6")
 text = "PLAY"
 
+[node name="Quit" type="Button" parent="." unique_id=1001841882]
+layout_mode = 0
+offset_left = 286.0
+offset_top = 201.0
+offset_right = 342.0
+offset_bottom = 231.0
+theme_override_fonts/font = ExtResource("3_bqqt6")
+theme_override_font_sizes/font_size = 16
+text = "QUIT"
+
 [connection signal="pressed" from="Play" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="Quit" to="." method="_on_quit_pressed"]

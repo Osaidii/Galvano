@@ -705,7 +705,7 @@ animation = &"fall"
 
 [node name="Collision" type="CollisionShape2D" parent="." unique_id=586741628]
 unique_name_in_owner = true
-position = Vector2(-2, -1)
+position = Vector2(0, -1)
 shape = SubResource("CapsuleShape2D_4wyf3")
 
 [node name="Player Light" type="PointLight2D" parent="." unique_id=154471481]

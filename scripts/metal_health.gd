@@ -16,5 +16,4 @@ func _on_player_checker_body_entered(body: Node2D) -> void:
 func anim_over(body: Player) -> void:
 	if body is Player and body.has_signal("collected_health"):
 		body.collected_health.emit(Variables.METAL_HEALTH_ADD)
-	print("here")
 	queue_free()

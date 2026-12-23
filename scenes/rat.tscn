@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://caa6kah2o4k50" path="res://assets/enemies/Rat/attack.png" id="1_acf8p"]
 [ext_resource type="Texture2D" uid="uid://dthbo3rowygac" path="res://assets/enemies/Rat/idle.png" id="3_6s34g"]
 [ext_resource type="Texture2D" uid="uid://b3vig0fw78tys" path="res://assets/enemies/Rat/death.png" id="4_6s34g"]
+[ext_resource type="Texture2D" uid="uid://tkw85rb5g11e" path="res://assets/enemies/Rat/hit.png" id="4_368s2"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_368s2"]
 atlas = ExtResource("1_acf8p")
@@ -64,6 +65,22 @@ region = Rect2(128, 64, 64, 64)
 [sub_resource type="AtlasTexture" id="AtlasTexture_lc5fw"]
 atlas = ExtResource("4_6s34g")
 region = Rect2(192, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kc3ue"]
+atlas = ExtResource("4_368s2")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ucpu4"]
+atlas = ExtResource("4_368s2")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_myae6"]
+atlas = ExtResource("4_368s2")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u8fq5"]
+atlas = ExtResource("4_368s2")
+region = Rect2(192, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_d2y1h"]
 atlas = ExtResource("3_6s34g")
@@ -144,6 +161,23 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_kc3ue")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ucpu4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_myae6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u8fq5")
+}],
+"loop": 0,
+"name": &"hit",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_d2y1h")
 }, {
 "duration": 1.0,
@@ -195,7 +229,9 @@ script = ExtResource("1_3csnj")
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=926983849]
 unique_name_in_owner = true
 sprite_frames = SubResource("SpriteFrames_gy7si")
-animation = &"idle"
+animation = &"hit"
+frame = 3
+frame_progress = 1.0
 offset = Vector2(0, -8.66)
 
 [node name="Floor Checker" type="RayCast2D" parent="Sprite" unique_id=1245351563]
@@ -211,6 +247,7 @@ position = Vector2(0.5, 2.25)
 shape = SubResource("RectangleShape2D_gy7si")
 
 [node name="Health" type="Control" parent="." unique_id=1169334186]
+z_index = 3
 layout_mode = 3
 anchors_preset = 0
 offset_top = 20.0
@@ -245,7 +282,6 @@ show_percentage = false
 
 [node name="Health Bar" type="ProgressBar" parent="Health" unique_id=1469645621]
 unique_name_in_owner = true
-visible = false
 layout_mode = 0
 offset_left = -20.0
 offset_top = -2.0
@@ -260,6 +296,11 @@ show_percentage = false
 
 [node name="Invincibility Timer" type="Timer" parent="." unique_id=727607870]
 unique_name_in_owner = true
+one_shot = true
+
+[node name="Hit Run Cooldown" type="Timer" parent="." unique_id=537866131]
+unique_name_in_owner = true
+wait_time = 0.3
 one_shot = true
 
 [node name="Attack Cooldown" type="Timer" parent="." unique_id=1231834588]

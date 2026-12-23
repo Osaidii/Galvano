@@ -10,6 +10,7 @@ const METAL = preload("uid://dbe3y0ijfeduo")
 @onready var invincibility_timer: Timer = %"Invincibility Timer"
 @onready var attack_cooldown: Timer = $"Attack Cooldown"
 @onready var floor_checker: RayCast2D = %"Floor Checker"
+@onready var hit_run_cooldown: Timer = %"Hit Run Cooldown"
 
 var direction: float
 var health := 0.0
@@ -45,6 +46,10 @@ func change_health(change: float, shooter: Player = null) -> void:
 		GameJuice.freeze_frame(0.1, 0.05)
 	if health <= 0.0:
 		die()
+	else:
+		special_anim_playing = true
+		sprite.play("hit")
+		hit_run_cooldown.start()
 	if !player and shooter:
 		player = shooter
 		player_in_range = true
@@ -113,6 +118,8 @@ func _movement(delta: float) -> void:
 	if is_dead:
 		velocity *= 0.6
 		return
+	if !hit_run_cooldown.is_stopped():
+		velocity.x = 0
 	is_moving = false
 	if keep_moving_time > 0.0:
 		keep_moving_time -= delta

@@ -10,7 +10,9 @@ config_version=5
 
 [application]
 
-config/name="shipmas"
+config/name="Galvano"
+config/description="Galvano is puzzle platformer where you use the recoil of your gun to move. You are a robot who is a security guard at a factory. You were never told what the factory manufactures, just to stand guard at the gate. However, you have found many things that seem suspicous."
+config/version="Alpha"
 run/main_scene="uid://b2b8u2n6s8qsn"
 config/features=PackedStringArray("4.7", "Mobile")
 "<<<<<<<HEAD[autoload]BulletPool"="*uid://b33n0fnj4ahe0"
@@ -32,10 +34,15 @@ window/size/viewport_height=360
 window/size/mode=3
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep_width"
+window/vsync/vsync_mode=2
 
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/godot_super-wakatime/plugin.cfg")
+
+[gui]
+
+theme/custom_font="uid://htwdqorjexby"
 
 [input]
 
@@ -88,3 +95,4 @@ down={
 textures/canvas_textures/default_texture_filter=3
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true

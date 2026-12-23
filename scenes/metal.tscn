@@ -1,0 +1,98 @@
+[gd_scene format=3 uid="uid://dbe3y0ijfeduo"]
+
+[ext_resource type="Script" uid="uid://b7up53tgbqr0q" path="res://scripts/metal_health.gd" id="1_8k2ff"]
+[ext_resource type="Texture2D" uid="uid://ciqoinp47s7vy" path="res://assets/metal.png" id="2_7ksgn"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1x302"]
+atlas = ExtResource("2_7ksgn")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k31kb"]
+atlas = ExtResource("2_7ksgn")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cd7bc"]
+atlas = ExtResource("2_7ksgn")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_86hy4"]
+atlas = ExtResource("2_7ksgn")
+region = Rect2(72, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rg8gn"]
+atlas = ExtResource("2_7ksgn")
+region = Rect2(96, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c02jk"]
+atlas = ExtResource("2_7ksgn")
+region = Rect2(120, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8qm80"]
+atlas = ExtResource("2_7ksgn")
+region = Rect2(144, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0qhsx"]
+atlas = ExtResource("2_7ksgn")
+region = Rect2(168, 0, 24, 24)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_gy7si"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1x302")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k31kb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cd7bc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_86hy4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rg8gn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c02jk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8qm80")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0qhsx")
+}],
+"loop": 1,
+"name": &"dropped",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gy7si"]
+size = Vector2(12, 13)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_b6f2c"]
+size = Vector2(12, 18)
+
+[node name="Node2D" type="RigidBody2D" unique_id=1237022095]
+disable_mode = 1
+collision_layer = 2
+collision_mask = 2
+script = ExtResource("1_8k2ff")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=199368791]
+sprite_frames = SubResource("SpriteFrames_gy7si")
+animation = &"dropped"
+autoplay = "dropped"
+frame_progress = 0.89828205
+
+[node name="Player Checker" type="Area2D" parent="." unique_id=459182153]
+
+[node name="Collision" type="CollisionShape2D" parent="Player Checker" unique_id=1733066443]
+position = Vector2(-1, -0.5)
+shape = SubResource("RectangleShape2D_gy7si")
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=1606987793]
+position = Vector2(-1, 2)
+shape = SubResource("RectangleShape2D_b6f2c")
+
+[connection signal="body_entered" from="Player Checker" to="." method="_on_player_checker_body_entered"]

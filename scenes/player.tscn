@@ -691,6 +691,7 @@ animations = [{
 size = Vector2(18, 20)
 
 [node name="Player" type="CharacterBody2D" unique_id=94582410]
+z_index = 3
 collision_layer = 5
 collision_mask = 5
 script = ExtResource("1_g2els")
@@ -708,6 +709,7 @@ position = Vector2(-2, -1)
 shape = SubResource("CapsuleShape2D_4wyf3")
 
 [node name="Player Light" type="PointLight2D" parent="." unique_id=154471481]
+unique_name_in_owner = true
 position = Vector2(1, -3)
 energy = 0.6
 texture = SubResource("GradientTexture2D_gy7si")
@@ -776,9 +778,10 @@ layout_mode = 3
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 13.0
-offset_top = -35.0
-offset_right = 217.0
+offset_left = 11.0
+offset_top = -30.0
+offset_right = 215.0
+offset_bottom = 5.0
 grow_vertical = 0
 scale = Vector2(0.787, 0.665)
 

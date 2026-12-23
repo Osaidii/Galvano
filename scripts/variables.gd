@@ -49,6 +49,10 @@ extends Node2D
 @export var RAT_COOLDOWN := 2.0
 @export var RAT_MAX_VELOCITY := Vector2(600, 800)
 
+# COLLECTIBLES
+@export var METAL_HEALTH_ADD := 40.0
+
+
 # IDEAS
 # magnet
 # can rust metal

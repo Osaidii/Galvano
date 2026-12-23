@@ -15,7 +15,9 @@ extends CharacterBody2D
 @onready var collision: CollisionShape2D = %Collision
 @onready var left: RayCast2D = %Left
 @onready var right: RayCast2D = %Right
+@onready var player_light: PointLight2D = %"Player Light"
 
+@export var CREATIVE := false
 @export var WEAPON_NUMBER := 1
 @export var BULLETS_NODE: Node2D
 @export var AIR_DRAG: float = 1.0
@@ -41,6 +43,7 @@ var aim_direction := Vector2.RIGHT
 var fire_timer := 0.0
 var is_steady := false
 var direction: float
+var updndirection: float
 var is_moving := false
 var health := 0.0
 var health_tween: Tween
@@ -57,6 +60,7 @@ var reload_time := 0.0
 
 signal bullet_wipe(bullet_num: int)
 signal got_hit(change: float, shooter: CharacterBody2D)
+signal collected_health(health: float)
 
 func shoot() -> void:
 	if !can_control:
@@ -75,7 +79,7 @@ func shoot() -> void:
 	bullet_to_use.visible = true
 	bullet_to_use.global_position = bullet_spawn.global_position
 	bullet_to_use.global_rotation = weapon.global_rotation
-	bullet_to_use.set_process(true)
+	bullet_to_use.set_physics_process(true)
 	bullet_to_use.has_been_shot = true
 	bullet_to_use.t = 0
 	bullet_to_use.ammo_type = WEAPON_NUMBER - 1
@@ -108,7 +112,7 @@ func apply_recoil() -> void:
 	velocity += -gun_dir * r_strength
 
 func change_weapon(weapon_num: int) -> void:
-	if !can_control:
+	if !can_control or CREATIVE:
 		return
 	match weapon_num:
 		1:
@@ -167,13 +171,18 @@ func update_health_bar() -> void:
 	health_tween.tween_property(background_bar, "value", health, 1.0).set_trans(Tween.TRANS_LINEAR)
 
 func die() -> void:
+	if CREATIVE:
+		return
 	sprite.play("die")
 	weapon_container.visible = false
 	can_control = false
+	player_light.enabled = false
 
 func _input(_event: InputEvent) -> void:
 	if !can_control:
 		return
+	if Input.is_action_just_pressed("creative"):
+		CREATIVE = !CREATIVE
 	if Input.is_action_just_pressed("shoot") and can_shoot:
 		shoot()
 	is_steady = Input.is_action_pressed("steady")
@@ -181,8 +190,10 @@ func _input(_event: InputEvent) -> void:
 func _ready() -> void:
 	bullet_wipe.connect(_on_bullet_wipe)
 	got_hit.connect(change_health)
-	bullets_array.resize(BULLETS_NODE.get_child_count()) 
+	collected_health.connect(change_health)
+	bullets_array.resize(BULLETS_NODE.get_child_count())
 	invincibility_timer.wait_time = Variables.INVINC_TIME 
+	player_light.enabled = true
 	change_weapon(1)
 	_init_hud()
 
@@ -195,8 +206,9 @@ func _physics_process(delta: float) -> void:
 	_apply_fall_damage()
 	_apply_head_nudge()
 	_add_gravity_and_limit_velo(delta)
-	move_and_slide()
-	_spawn_dust_and_ss()
+	if !CREATIVE:
+		move_and_slide()
+		_spawn_dust_and_ss()
 	sprite.offset.x = -2.0 if sprite.flip_h else 0.0
 
 func _apply_head_nudge() -> void:
@@ -226,6 +238,8 @@ func _spawn_dust_and_ss() -> void:
 	in_air = !is_on_floor()
 
 func _apply_fall_damage() -> void:
+	if CREATIVE:
+		return
 	if is_on_floor():
 		if was_in_air:
 			var fall_distance: float = abs(fall_start_y - global_position.y)
@@ -247,10 +261,17 @@ func _init_hud() -> void:
 	background_bar.value = health
 
 func _movement(delta: float) -> void:
-	if !can_control or !is_on_floor():
-		return
 	direction = Input.get_axis("left", "right")
 	is_moving = direction != 0.0
+	if CREATIVE:
+		updndirection = Input.get_axis("up", "down")
+		var input_vec := Vector2(direction, updndirection)
+		if input_vec.length() > 0.0:
+			global_position += input_vec.normalized() * Variables.SPEED * 2.0 * delta
+		velocity = Vector2.ZERO
+		return
+	if !can_control or !is_on_floor():
+		return
 	var target := direction * Variables.SPEED * (0.5 if is_steady else 1.0)
 	var velo_weight: float = delta * (Variables.PLAYER_ACCELERATION if direction else INERTIA * 0.01)
 	velocity.x = lerp(velocity.x, target, minf(velo_weight, 1.0))
@@ -334,6 +355,8 @@ func _point_to_mouse(delta: float) -> void:
 		weapon_container.global_rotation = lerp_angle(weapon_container.global_rotation, target_rotation, Variables.WEAPON_ROTATION_SPEED * delta)
 
 func _add_gravity_and_limit_velo(delta: float) -> void:
+	if CREATIVE:
+		return
 	if not is_on_floor():
 		velocity += (get_gravity() * Variables.GRAVITY_MULTIPLIER) * delta
 	elif velocity.y > 0.0:
@@ -348,7 +371,7 @@ func _on_bullet_wipe(bullet_index: int) -> void:
 	bullet.global_position = Vector2(0, 0)
 	bullet.has_been_shot = false
 	bullet.global_rotation = 0
-	bullet.set_process(false)
+	bullet.set_physics_process(false)
 
 func _on_shoot_cooldown_timeout() -> void:
 	can_shoot = true

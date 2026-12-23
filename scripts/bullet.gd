@@ -20,12 +20,6 @@ func change_ammo(ammo_num: int) -> void:
 		2:
 			texture.resource_path = "res://assets/guns/rifleammo.png"
 
-func _on_checker_area_entered(area: Area2D) -> void:
-	if area == PLAYER or area.get_parent() == PLAYER:
-		return
-	if has_been_shot:
-		PLAYER.bullet_wipe.emit(self.get_index())
-
 func _on_checker_body_entered(body: Node2D) -> void:
 	if body == PLAYER or body.get_parent() == PLAYER:
 		return
@@ -39,9 +33,9 @@ func _on_checker_body_entered(body: Node2D) -> void:
 	if has_been_shot:
 		if body.has_signal("got_hit"):
 			body.got_hit.emit(-damage, PLAYER)
-			PLAYER.bullet_wipe.emit(self.get_index())
+		PLAYER.bullet_wipe.emit(self.get_index())
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if !has_been_shot:
 		t = 0
 		return
@@ -59,6 +53,7 @@ func _process(delta: float) -> void:
 	elif global_position.distance_to(PLAYER.global_position) > Variables.BULLET_TIMEOUT_DISTANCE:
 		if is_inside_tree():
 			PLAYER.bullet_wipe.emit(self.get_index())
+			
 
 func _ready() -> void:
-	set_process(false)
+	set_physics_process(false)

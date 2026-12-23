@@ -81,8 +81,23 @@ BULLETS_NODE = NodePath("../Bullets")
 [node name="Lighting" type="CanvasModulate" parent="." unique_id=1352049197]
 color = Color(0.8627451, 0.8627451, 0.8627451, 1)
 
-[node name="Enemies" type="Node2D" parent="." unique_id=2103950767]
+[node name="Rats" type="Node2D" parent="." unique_id=2103950767]
 position = Vector2(-138, 24)
 
-[node name="Rat" parent="Enemies" unique_id=128422704 instance=ExtResource("4_k0juu")]
-position = Vector2(376, -68)
+[node name="Rat 1" parent="Rats" unique_id=128422704 instance=ExtResource("4_k0juu")]
+position = Vector2(730, -65)
+
+[node name="Rat 2" parent="Rats" unique_id=733964075 instance=ExtResource("4_k0juu")]
+position = Vector2(1515, -527)
+
+[node name="Rat 3" parent="Rats" unique_id=439070060 instance=ExtResource("4_k0juu")]
+position = Vector2(2120, -60)
+
+[node name="Rat 4" parent="Rats" unique_id=928161635 instance=ExtResource("4_k0juu")]
+position = Vector2(2462, 8)
+
+[node name="Rat" parent="Rats" unique_id=1606848902 instance=ExtResource("4_k0juu")]
+position = Vector2(3353, -86)
+
+[node name="Rat2" parent="Rats" unique_id=1417834965 instance=ExtResource("4_k0juu")]
+position = Vector2(4149, -282)
